@@ -70,6 +70,7 @@ wl-clipboard
 # --------------------------------------------------
 
 alacritty
+ncurses-term             # terminfo tmux-256color (usado pelo tmux.conf; itálico no tmux)
 fish-shell
 starship
 eza

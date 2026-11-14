@@ -227,6 +227,32 @@ Por que esses layouts:
 
 ---
 
+## tmux (dentro do terminal)
+
+> Fonte da verdade: [`.config/tmux/tmux.conf`](../.config/tmux/tmux.conf). Depois de editar: `prefix r` recarrega.
+
+**Prefix** = `Ctrl+Space`: aperte, solte, e só então aperte a tecla do comando (`prefix -` = `Ctrl+Space`, solta, `-`). O que se usa toda hora dispensa o prefix e vai no `Alt`, que o Mango deixa livre. Para mandar um `Ctrl+Space` ao programa, aperte o prefix duas vezes.
+
+| Atalho | O que faz |
+| --- | --- |
+| `Alt+h` / `j` / `k` / `l` | Foco no pane à esquerda / abaixo / acima / à direita |
+| `Alt+z` | Zoom no pane atual (de novo desfaz) |
+| `Alt+1` … `Alt+5` | Vai para a janela 1 a 5 |
+| `prefix \` (ou `prefix \|`) | Divide lado a lado |
+| `prefix -` | Terminal embaixo com 30% da altura (editor fica com 70%) |
+| `prefix _` | Divide embaixo, metade da altura |
+| `prefix c` | Nova janela na pasta atual |
+| `prefix H` / `J` / `K` / `L` | Redimensiona; dá para repetir a letra sem repetir o prefix |
+| `prefix g` | lazygit flutuante na pasta atual |
+| `prefix t` | Shell flutuante descartável |
+| `prefix [` | Modo cópia: `v` seleciona, `Ctrl+v` bloco, `y` copia para a área de transferência |
+| `prefix d` | Desanexa (a sessão continua viva; volta com `tmux a`) |
+| `prefix r` | Recarrega o `tmux.conf` |
+
+Splits, janelas e popups abrem na pasta do pane atual. No layout ABNT2, `\` e `-` não precisam de Shift.
+
+---
+
 ## Quando algo não responde
 
 | Situação | Faça |
@@ -236,3 +262,5 @@ Por que esses layouts:
 | Ficou preso no modo de redimensionar | `Esc` ou `Enter` |
 | Tela bloqueada e o Quickshell travou | `Ctrl+Alt+F2`, faça login e rode `export WAYLAND_DISPLAY=wayland-0; qs -d; sleep 2; qs ipc call lock lock`; depois volte e desbloqueie |
 | Mudou um atalho e quer garantir que está certo | `mango -c ~/.config/mango/config.conf -p` (sem saída = sem erros) |
+| Atalho do tmux não funciona | `prefix r`; se o prefix não responder, `tmux source-file ~/.config/tmux/tmux.conf` |
+| Cores ou itálico estranhos no Helix dentro do tmux | `tmux show -g default-terminal` deve dar `tmux-256color`; se der `screen-256color`, falta o `ncurses-term`. Instale e abra um servidor novo (`tmux kill-server`) |
