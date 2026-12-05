@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""space-template — open a project space's layout from <folder>/.space.toml.
+
+    space-template <space name> <folder> <tag of tab 1>
+
+Example .space.toml (every key optional, up to 5 tabs, in order):
+
+    [[tab]]                       # tab 1
+    run = ["code ."]              # GUI apps / commands, run in the folder
+
+    [[tab]]                       # tab 2
+    terminals = ["make dev", ""]  # tmux windows of the space ("" = plain shell)
+
+    [[tab]]                       # tab 3
+    urls = ["http://localhost:8082"]
+
+Each tab is filled in turn: the script views the tab, launches its items and
+waits for their windows to appear there before moving on (new windows open on
+the tag being viewed), then goes back to tab 1. Called by Spaces.qml.
+"""
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+import tomllib
+
+TABS = 5
+WAIT = 20  # seconds per tab for its windows to show up
+
+
+def mmsg(*args):
+    return subprocess.run(["mmsg", *args], capture_output=True, text=True).stdout
+
+
+def windows_on(tag):
+    import json
+    try:
+        mon = next(m for m in json.loads(mmsg("get", "all-monitors"))["monitors"] if m.get("active"))
+        return next((t["client_count"] for t in mon["tags"] if t["index"] == tag), 0)
+    except Exception:
+        return 0
+
+
+def notify(title, body=""):
+    subprocess.Popen(["notify-send", "-a", "Spaces", title, body])
+
+
+def spawn(argv, cwd):
+    subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def main():
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    name, folder, base = sys.argv[1], os.path.expanduser(sys.argv[2]), int(sys.argv[3])
+    path = os.path.join(folder, ".space.toml")
+    try:
+        with open(path, "rb") as f:
+            tabs = tomllib.load(f).get("tab", [])
+    except FileNotFoundError:
+        notify(f"Sem molde em {name}", f"Crie {path} (exemplo em docs/ATALHOS.md).")
+        return 1
+    except tomllib.TOMLDecodeError as e:
+        notify(f"Molde inválido em {name}", str(e))
+        return 1
+
+    here = os.path.dirname(os.path.realpath(__file__))
+    term = os.path.join(here, "space-term")
+    browser = shutil.which("google-chrome") or shutil.which("firefox")
+
+    for i, tab in enumerate(tabs[:TABS]):
+        tag = base + i
+        mmsg("dispatch", f"view,{tag},0")
+        time.sleep(0.3)
+        before = windows_on(tag)
+        expected = 0
+        for cmd in tab.get("run", []):
+            spawn(["sh", "-c", cmd], folder)
+            expected += 1
+        for cmd in tab.get("terminals", []):
+            spawn([term, name, folder] + ([cmd] if cmd else []), folder)
+            expected += 1
+        for url in tab.get("urls", []):
+            spawn([browser, "--new-window", url] if browser else ["xdg-open", url], folder)
+            expected += 1
+        deadline = time.time() + WAIT
+        while expected and windows_on(tag) < before + expected and time.time() < deadline:
+            time.sleep(0.3)
+        if expected and windows_on(tag) < before + expected:
+            notify(f"Molde de {name}: aba {i + 1} incompleta",
+                   f"Esperava {expected} janela(s); confira {shlex.quote(path)}.")
+
+    mmsg("dispatch", f"view,{base},0")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

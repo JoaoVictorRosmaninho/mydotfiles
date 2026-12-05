@@ -1,0 +1,56 @@
+#!/bin/sh
+# agent-status — Claude Code hook: records each session's state for the
+# Quickshell bar (Spaces.qml / AgentStatus.qml show it per project space).
+#
+# Called from ~/.claude/settings.json hooks with the event JSON on stdin.
+# Writes $XDG_RUNTIME_DIR/agent-status/<session>.json:
+#   { agent, session, cwd, state, message, time }
+#   state: working | waiting | done | error      (SessionEnd removes the file)
+#
+# Must never block or fail Claude Code: no output, always exit 0.
+
+dir="${XDG_RUNTIME_DIR:-/tmp}/agent-status"
+mkdir -p "$dir" 2>/dev/null || exit 0
+
+input=$(cat) || exit 0
+command -v jq >/dev/null 2>&1 || exit 0
+
+session=$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)
+event=$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)
+[ -n "$session" ] && [ -n "$event" ] || exit 0
+case "$session" in */*|.*) exit 0 ;; esac          # never write outside $dir
+file="$dir/$session.json"
+
+case "$event" in
+    UserPromptSubmit|PostToolUse) state=working ;;
+    PermissionRequest)            state=waiting ;;
+    Notification)                 state=waiting ;;
+    Stop)                         state=done ;;
+    StopFailure)                  state=error ;;
+    SessionEnd)                   rm -f "$file"; exit 0 ;;
+    *)                            exit 0 ;;
+esac
+
+# The "idle" notification Claude sends a minute after finishing is not a
+# request for input: keep the session as done
+if [ "$event" = Notification ] && [ -f "$file" ] && grep -q '"state":"done"' "$file" 2>/dev/null \
+   && [ "$(printf '%s' "$input" | jq -r '.notification_type // empty')" = idle_prompt ]; then
+    exit 0
+fi
+
+# PostToolUse fires on every tool call: only rewrite when the state changes
+if [ "$event" = PostToolUse ] && [ -f "$file" ] && grep -q '"state":"working"' "$file" 2>/dev/null; then
+    exit 0
+fi
+
+printf '%s' "$input" | jq -c --arg state "$state" --arg event "$event" --arg time "$(date +%s)" '{
+    agent: "claude",
+    session: .session_id,
+    cwd: .cwd,
+    state: $state,
+    message: (if $event == "PermissionRequest" then "permissão: " + (.tool_name // "?")
+              elif $event == "Notification" then (.message // "")
+              else "" end),
+    time: ($time | tonumber)
+}' > "$file.tmp" 2>/dev/null && mv -f "$file.tmp" "$file" 2>/dev/null
+exit 0

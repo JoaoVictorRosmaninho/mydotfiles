@@ -1,0 +1,44 @@
+#!/bin/sh
+# space-term — terminal attached to a project space's tmux session.
+#   space-term <space name> <folder> [command]
+#
+# Every project space has one tmux session (sp-<name>). The first terminal
+# attaches to it; each further terminal is a grouped session with a new window,
+# so terminals of one space are independent views of the same set of windows.
+# Closing a terminal does NOT stop what runs in it: the next terminal of the
+# space finds it again (prefix + w lists the windows). `exit` ends a shell.
+#
+# Used by Spaces.qml (Super+Shift+Enter in a project space) and space-template.
+set -eu
+
+name=${1:?space name}
+dir=${2:?folder}
+cmd=${3:-}
+[ -d "$dir" ] || dir=$HOME
+
+session="sp-$(printf '%s' "$name" | tr -c 'A-Za-z0-9_-' '_')"
+shell=${SHELL:-/bin/sh}
+
+# Run a command in the new window, then keep a shell open there
+if [ -n "$cmd" ]; then
+    set -- sh -c "$cmd; exec \"$shell\""
+else
+    set --
+fi
+
+if ! tmux has-session -t "=$session" 2>/dev/null; then
+    tmux new-session -d -s "$session" -c "$dir" "$@"
+    exec alacritty --working-directory "$dir" -e tmux attach -t "=$session"
+fi
+
+attached=$(tmux list-sessions -F '#{session_name} #{session_attached}' 2>/dev/null \
+    | awk -v s="$session" '$1 == s { print $2 }')
+if [ "$attached" = 0 ] && [ -z "$cmd" ]; then
+    # Nobody is looking at the space's session: this terminal takes it back
+    exec alacritty --working-directory "$dir" -e tmux attach -t "=$session"
+fi
+
+# Another view of the same windows, with a fresh window of its own; the view
+# (not the windows) goes away when the terminal closes
+exec alacritty --working-directory "$dir" -e tmux new-session -t "=$session" \; \
+    set-option destroy-unattached on \; new-window -c "$dir" "$@"

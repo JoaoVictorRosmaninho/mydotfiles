@@ -145,9 +145,30 @@ Scope {
                 const l = root.lastTab.slice(); l[k] = 1; root.lastTab = l;
                 root.save();
                 Mango.dispatch("view," + root.tagOf(k, 1) + ",0");
-                Quickshell.execDetached(["alacritty", "--working-directory", folder]);
+                root.openLayout(k, true);
             }
         }
+    }
+
+    // ---- terminals and layout of a space
+    readonly property string scripts: Quickshell.env("HOME") + "/.config/mango/scripts/"
+
+    // Super+Shift+Enter: in a project space, a terminal of its tmux session
+    // (closing it keeps what runs there); in home, a plain terminal
+    function terminal() {
+        if (current === 0) Quickshell.execDetached(["alacritty"]);
+        else Quickshell.execDetached([scripts + "space-term", nameOf(current), folderOf(current)]);
+    }
+
+    // The project's .space.toml if it has one (space-template), else a terminal.
+    // fallback=false (from the picker) only reports a missing template.
+    function openLayout(k, fallback) {
+        // $1 folder · $2 name · $3 tag of tab 1 · $4 space-template · $5 space-term
+        Quickshell.execDetached(["sh", "-c", fallback
+            ? "[ -f \"$1/.space.toml\" ] && exec \"$4\" \"$2\" \"$1\" \"$3\"; exec \"$5\" \"$2\" \"$1\""
+            : "exec \"$4\" \"$2\" \"$1\" \"$3\"",
+            "layout", folderOf(k), nameOf(k), String(tagOf(k, 1)),
+            scripts + "space-template", scripts + "space-term"]);
     }
 
     // Picker by name (Super+Ctrl+Space): every space, plus create / rename / close
@@ -159,6 +180,7 @@ Scope {
                 if (choice === "") return;
                 if (choice.startsWith("+ ")) { root.create(); return; }
                 if (choice.startsWith("✎ ")) { root.rename(); return; }
+                if (choice.startsWith("▶ ")) { root.openLayout(root.current, false); return; }
                 if (choice.startsWith("✕ ")) { root.close(); return; }
                 const k = parseInt(choice);
                 if (!isNaN(k)) root.goSpace(k === 1 ? 0 : k - 1);
@@ -174,6 +196,7 @@ Scope {
             lines.push((k + 1) + "  " + nameOf(k) + (k === current ? "   ●" : "") + "   (" + n + (n === 1 ? " janela)" : " janelas)"));
         }
         if (freeSlot() > 0) lines.push("+ novo space");
+        if (current > 0) lines.push("▶ abrir o molde de \"" + currentName + "\" (.space.toml)");
         if (current > 0) lines.push("✎ renomear \"" + currentName + "\"");
         if (current > 0) lines.push("✕ fechar \"" + currentName + "\" (só se vazio)");
         spacePicker.command = ["sh", "-c", "printf '%s\\n' \"$@\" | rofi -dmenu -i -p space -mesg 'Super+Ctrl+1..5 vai direto'", "pick"].concat(lines);
@@ -213,6 +236,40 @@ Scope {
         goSpace(0);
     }
 
+    // ---- git per space: { k: { branch, dirty } }, refreshed every 5 s
+    property var git: ({})
+    function gitOf(k) { return git[k] || null; }
+    Process {
+        id: gitReader
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const g = {};
+                for (const line of text.split("\n")) {
+                    const p = line.split("\t");
+                    if (p.length === 3 && p[1]) g[parseInt(p[0])] = { branch: p[1], dirty: parseInt(p[2]) || 0 };
+                }
+                root.git = g;
+            }
+        }
+    }
+    Timer {
+        interval: 5000; running: true; repeat: true; triggeredOnStart: true
+        onTriggered: {
+            if (gitReader.running) return;
+            const args = [];
+            for (let k = 1; k <= root.spaceCount; k++) if (root.exists(k)) args.push(String(k), root.folderOf(k));
+            if (args.length === 0) { root.git = {}; return; }
+            gitReader.command = ["sh", "-c", `
+                while [ $# -gt 1 ]; do
+                    k=$1; d=$2; shift 2
+                    b=$(git -C "$d" symbolic-ref --short -q HEAD 2>/dev/null || git -C "$d" rev-parse --short HEAD 2>/dev/null) || continue
+                    n=$(git -C "$d" status --porcelain 2>/dev/null | wc -l)
+                    printf '%s\t%s\t%s\n' "$k" "$b" "$n"
+                done`, "git"].concat(args);
+            gitReader.running = true;
+        }
+    }
+
     function notify(title, body) { Quickshell.execDetached(["notify-send", "-a", "Spaces", title, body]); }
 
     IpcHandler {
@@ -228,6 +285,8 @@ Scope {
         function next(): void { root.step(1); }
         function prev(): void { root.step(-1); }
         function pick(): void { root.pick(); }
+        function terminal(): void { root.terminal(); }
+        function layout(): void { if (root.current > 0) root.openLayout(root.current, false); }
         function create(): void { root.create(); }
         function rename(): void { root.rename(); }
         function close(): void { root.close(); }

@@ -22,7 +22,7 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 
 | Atalho | O que faz |
 | --- | --- |
-| `Super+Shift+Enter` | Abre um terminal (Alacritty) |
+| `Super+Shift+Enter` | Abre um terminal. **Num space de projeto**, é um terminal da sessão tmux do projeto, na pasta dele (fechar o terminal não mata o que roda); no home, um terminal comum |
 | `Super+P` | Lançador de aplicativos (rofi). Apertar de novo fecha |
 | `Super+V` | Histórico da área de transferência: escolha um item e ele volta a ser o "copiado" |
 | `Super+E` | Gerenciador de arquivos (Nautilus) |
@@ -123,7 +123,7 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 | --- | --- |
 | `Super+A` | Configurações (sistema, áudio, monitor, rede, temas...) |
 | `Super+X` | Central de notificações |
-| `Super+D` | Notas / to-do |
+| `Super+D` | Notas / to-do **do space atual** (cada projeto tem a sua lista; a do home é a geral) |
 | `Super+Z` | Menu radial de atalhos |
 | `Super+W` | Seletor de wallpaper (as cores do sistema acompanham o wallpaper) |
 | `Super+Shift+W` | Esconde/mostra a barra |
@@ -157,7 +157,7 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 
 | Onde | Clique esquerdo | Outros |
 | --- | --- | --- |
-| Nome do space (chip com ícone) | Seletor de spaces | Direito: próximo space |
+| Chips dos spaces (`home · ces · …`) | Vai para o space | Direito: seletor de spaces. O atual mostra a branch do git e `±N` arquivos alterados; o ponto colorido é o status do Claude Code ali (veja [Coordenando vários projetos](#coordenando-vários-projetos)) |
 | Abas (números) | Vai para a aba | Rolar: aba anterior/próxima |
 | Título da janela | — | — |
 | Relógio | Calendário | Direito: customizar a barra (posição, estilo, módulos) |
@@ -201,6 +201,56 @@ Por que esses layouts:
 
 ---
 
+## Coordenando vários projetos
+
+### Status dos agentes na barra
+
+Cada chip de space tem um ponto com o estado do **Claude Code** que roda na pasta daquele projeto:
+
+| Ponto | Significa |
+| --- | --- |
+| 🔴 piscando | **Esperando você**: pediu permissão ou fez uma pergunta |
+| 🔴 fixo | Parou com erro |
+| cor de destaque | Trabalhando |
+| 🟢 | Terminou. Some quando você visita o space |
+| (sem ponto) | Nenhum agente ali, ou você já viu o resultado |
+
+Quando um agente **precisa de você** (em qualquer space) ou **termina num space em que você não está**, chega uma notificação ("Claude precisa de você · ces"). **Clique nela para ir direto ao space.** Uma sessão fora da pasta de qualquer space conta como home.
+
+Como funciona: hooks do Claude Code (em `~/.claude/settings.json`, instalados pelo `install.sh`) chamam `~/.config/agent-status/agent-status`, que grava o estado de cada sessão em `$XDG_RUNTIME_DIR/agent-status/`; o `AgentStatus.qml` lê e decide o space pela pasta. Vale para o Claude Code no terminal e na extensão do VS Code **local**; dentro de um Dev Container o agente roda no container e não chega aqui.
+
+### Terminais que sobrevivem (tmux por space)
+
+Num space de projeto, `Super+Shift+Enter` abre um terminal ligado à sessão tmux `sp-<projeto>`. Cada terminal novo é uma janela nova dessa sessão, na pasta do projeto.
+
+- **Fechou o terminal sem querer?** O que rodava continua vivo. O próximo `Super+Shift+Enter` naquele space reencontra tudo; `prefix w` lista as janelas da sessão.
+- Para encerrar de verdade um shell: `exit` dentro dele.
+- No home, `Super+Shift+Enter` abre um terminal comum.
+
+### Notas por projeto
+
+`Super+D` abre as notas **do space atual**: cada projeto tem a sua lista (guardada pela pasta, então sobrevive a fechar e recriar o space). O home tem a lista geral.
+
+### Molde do projeto (`.space.toml`)
+
+Coloque um `.space.toml` na raiz do projeto para o space já nascer montado. Ele é usado ao criar o space (`Super+Ctrl+N`) e pode ser reaplicado pelo seletor (`Super+Ctrl+Space` → **▶ abrir o molde**). Sem molde, o space nasce com um terminal.
+
+```toml
+# ~/projects/ces/.space.toml — até 5 abas, na ordem; toda chave é opcional
+[[tab]]                              # aba 1: editor
+run = ["code ."]
+
+[[tab]]                              # aba 2: terminais (janelas tmux do projeto)
+terminals = ["make dev", ""]         # "" = só um shell
+
+[[tab]]                              # aba 3: navegador do projeto
+urls = ["http://localhost:8082"]
+```
+
+O molde vai para cada aba, abre o que ela pede e **espera as janelas aparecerem** antes de seguir, para nada cair na aba errada; no fim, volta para a aba 1. Se algo não abrir em 20 s, chega uma notificação.
+
+---
+
 ## Exemplos de uso
 
 ### 1. Começar o dia
@@ -212,10 +262,11 @@ Por que esses layouts:
 ### 2. Começar a trabalhar num projeto (ou num protótipo)
 
 1. `Super+Ctrl+N`: escolha a pasta do projeto no rofi (as recentes do `zoxide` e as de `~/projects`). Você cai no space novo, com o nome da pasta na barra e um terminal já nela.
-2. Monte o contexto: `Super+1` e abra o editor (`code .` no terminal); `Super+2` e abra mais terminais (`Super+Shift+Enter`); `Super+3` e abra o navegador do projeto. Tudo isso é **só desse projeto**.
-3. Ajuste as colunas do scroller: foque uma e use `Super+Shift+X` até ficar 1/3, 1/2 ou 2/3. Para uma coluna ocupar tudo por um momento, `Super+Shift+E`.
-4. Outro projeto em paralelo? `Super+Ctrl+N` de novo. Para alternar entre eles: `Super+Ctrl+2` / `Super+Ctrl+3` (cada um volta na aba em que você estava), ou `Super+Shift+J/K`, ou `Super+Ctrl+Space` para escolher pelo nome.
-5. Terminou o projeto: feche as janelas dele (`Super+Q`) e feche o space (`Super+Ctrl+W`). O home e os outros spaces não são afetados.
+2. Monte o contexto: `Super+1` e abra o editor (`code .` no terminal); `Super+2` e abra mais terminais (`Super+Shift+Enter`, que ficam na sessão tmux do projeto); `Super+3` e abra o navegador do projeto. Tudo isso é **só desse projeto**. Se for montar sempre igual, escreva um [`.space.toml`](#molde-do-projeto-spacetoml) e o space nasce pronto.
+3. Deixe um agente trabalhando (Claude Code no terminal do projeto) e vá para outro space: o chip dele avisa quando ele precisar de você ou terminar.
+4. Ajuste as colunas do scroller: foque uma e use `Super+Shift+X` até ficar 1/3, 1/2 ou 2/3. Para uma coluna ocupar tudo por um momento, `Super+Shift+E`.
+5. Outro projeto em paralelo? `Super+Ctrl+N` de novo. Para alternar entre eles: `Super+Ctrl+2` / `Super+Ctrl+3` (cada um volta na aba em que você estava), ou `Super+Shift+J/K`, ou `Super+Ctrl+Space` para escolher pelo nome.
+6. Terminou o projeto: feche as janelas dele (`Super+Q`) e feche o space (`Super+Ctrl+W`). O home e os outros spaces não são afetados.
 
 ### 3. Interrupção sem perder o lugar
 

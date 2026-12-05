@@ -347,6 +347,7 @@ Caminhos começando com `./` dentro de `source=` são relativos a `~/.config/man
 | --- | --- |
 | `shell.qml` | Ponto de entrada: instancia todos os componentes abaixo. A primeira linha `//@ pragma UseQApplication` é obrigatória para os menus de clique direito do tray (mudar pragma exige reiniciar o `qs`). |
 | `Spaces.qml` | **Novo.** Spaces de projeto sobre as tags do mango: home = tags 1–9, 4 spaces × 5 abas = tags 10–29. Guarda nomes, pastas e a última aba de cada space em `state/spaces.json`; IPC `qs ipc call spaces …` (usado pelos atalhos). Mostrado na barra pelo módulo de tags. |
+| `AgentStatus.qml` | **Novo.** Status do Claude Code por space: lê `$XDG_RUNTIME_DIR/agent-status/*.json` (gravados pelo hook `~/.config/agent-status/agent-status`), associa cada sessão ao space pela pasta, pinta o ponto do chip e notifica quando um agente precisa de você ou termina (clique leva ao space). |
 | `Mango.qml` | **Novo.** Integração com o mango. Roda `mmsg watch all-monitors` e expõe `monitors`, `focusedMonitor`, `activeClient`, `tagsFor(monitor)`, `viewTag()`, `focusApp(desktopEntry, appName)` e `dispatch()`. Substitui o `Quickshell.Hyprland` do original. |
 | `Bar.qml` | Barra superior: módulos, estilos, calendar popup e painel de customização (botão direito no relógio). A fonte é definida em `barFont`, perto do topo. Módulo `mic` (`micC`): clique muta/desmuta **todos** os microfones (`PwNodeType.AudioSource`); fica **vermelho** quando algum app está capturando áudio (`AudioInStream`, ignorando medidores de nível) e cortado quando mutado; botão direito abre o `pavucontrol` na aba de entrada. Módulo `shot` (`shotC`): clique abre o `flameshot gui`, botão direito captura a tela inteira para a área de transferência. O módulo `tray` (componente `trayC`) mostra os ícones da bandeja via `Quickshell.Services.SystemTray`. Clique esquerdo abre o app, o direito abre o menu, o do meio faz a ação secundária. O próprio Quickshell faz o papel de *StatusNotifierWatcher*. |
 | `Lock.qml` | **Novo.** Tela de bloqueio (substitui o hyprlock). Wallpaper desfocado, relógio, campo de senha e música tocando. Autentica via PAM em `/etc/pam.d/system-auth`. |
@@ -371,6 +372,14 @@ Caminhos começando com `./` dentro de `source=` são relativos a `~/.config/man
 | `targets.toml` | Lista de "template → arquivo de saída → comando de reload". Os alvos `mango` e `alacritty` foram adicionados; o `hyprlock` foi removido. |
 | `templates/` | Templates com `{{cor}}` / `{{cor\|hex8=ff}}`. `mango-colors.conf` e `alacritty-colors.toml` são novos. |
 | `themes/*.toml` | Temas prontos (nord, tokyo-night, catppuccin...). |
+
+#### Spaces e agentes (scripts)
+
+| Arquivo | Propósito |
+| --- | --- |
+| `.config/agent-status/agent-status` | Hook do Claude Code: grava o estado de cada sessão (trabalhando / esperando / terminou / erro). Ligado em `~/.claude/settings.json` pelo `install.sh`, ao lado de hooks de outras ferramentas (Orca), sem mexer neles. |
+| `.config/mango/scripts/space-term` | Terminal de um space ligado à sessão tmux `sp-<projeto>` (`Super+Shift+Enter` num space). |
+| `.config/mango/scripts/space-template` | Monta um space a partir do `.space.toml` do projeto (aba por aba, esperando as janelas). |
 
 #### `system/`: arquivos fora do `~/.config`
 
@@ -410,6 +419,7 @@ Esses ajustes foram feitos direto no sistema e não são versionados:
 | Onde | O quê | Como desfazer |
 | --- | --- | --- |
 | `/usr/share/wayland-sessions/mango-dbus.desktop`, `/etc/greetd/config.toml`, `/etc/xbps.d/*` | Cópias de `system/` (versionadas; o `install.sh` reinstala) | Restaurar o `.bak-<data>` |
+| `~/.claude/settings.json` | Hooks do `agent-status` (7 eventos), adicionados pelo `install.sh` ao lado dos existentes | Remover os grupos cujo comando contém `agent-status` (o `install.sh` deixa um `.bak-<data>`) |
 | `~/.local/share/dbus-1/services/org.erikreider.swaync.service` | Impede que o D-Bus reative o swaync, que roubaria as notificações do Quickshell | Apagar o arquivo |
 | `/var/service/` (runit) | `NetworkManager` e `power-profiles-daemon` ativados, `dhcpcd` desativado | `sudo rm /var/service/NetworkManager && sudo ln -s /etc/sv/dhcpcd /var/service/` |
 | `~/.config/quickshell/state/` | Estado salvo da barra (`bar-state.json`), das janelas e do layout de monitores (`display.sh`) | Apagar o arquivo volta ao padrão |

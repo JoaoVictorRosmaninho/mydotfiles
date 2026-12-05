@@ -43,6 +43,33 @@ PanelWindow {
 
     ListModel { id: todos }
 
+    // One list per space (Spaces.qml): the panel shows the current space's.
+    // Keyed by the space folder (stable even if the slot is reused); "home" for home.
+    property var lists: ({})
+    readonly property string spaceKey: Spaces.current === 0 ? "home" : Spaces.folderOf(Spaces.current)
+    readonly property string spaceLabel: Spaces.currentName
+    property string loadedKey: ""
+
+    function stash() {
+        if (loadedKey === "") return
+        var out = []
+        for (var i = 0; i < todos.count; i++) {
+            var e = todos.get(i)
+            out.push({ title: e.title, done: e.done })
+        }
+        var l = Object.assign({}, lists)
+        l[loadedKey] = out
+        lists = l
+    }
+    function showList(key) {
+        todos.clear()
+        var arr = lists[key] || []
+        for (var i = 0; i < arr.length; i++) todos.append({ title: arr[i].title, done: arr[i].done === true })
+        loadedKey = key
+        recount()
+    }
+    onSpaceKeyChanged: if (ready) { stash(); showList(spaceKey); }
+
     function px(n) { return Math.round(n * ui) }
 
     function setSize(v) {
@@ -80,16 +107,12 @@ PanelWindow {
 
     function saveNow() {
         if (!root.ready) return
-        var out = []
-        for (var i = 0; i < todos.count; i++) {
-            var e = todos.get(i)
-            out.push({ title: e.title, done: e.done })
-        }
+        root.stash()
         store.setText(JSON.stringify({
             menuSize: root.menuSize,
             offsetX: root.offsetX,
             offsetY: root.offsetY,
-            items: out
+            lists: root.lists
         }))
     }
 
@@ -138,7 +161,9 @@ PanelWindow {
         path: root.statePath
         printErrors: false
 
+        // Read once: FileView fires loaded again after every setText
         onLoaded: {
+            if (root.ready) return
             try {
                 var data = JSON.parse(store.text())
                 var arr = Array.isArray(data) ? data : (data.items || [])
@@ -148,17 +173,19 @@ PanelWindow {
                     if (typeof data.offsetX === "number") root.offsetX = data.offsetX
                     if (typeof data.offsetY === "number") root.offsetY = data.offsetY
                 }
-                for (var i = 0; i < arr.length; i++) {
-                    if (typeof arr[i].title === "string")
-                        todos.append({ title: arr[i].title, done: arr[i].done === true })
+                if (!Array.isArray(data) && data.lists && typeof data.lists === "object") {
+                    root.lists = data.lists
+                } else {
+                    // older format: a single list, which becomes home's
+                    root.lists = { home: arr.filter(function (t) { return typeof t.title === "string" }) }
                 }
             } catch (e) {
                 console.warn("todo: could not read saved state:", e)
             }
             root.ready = true
-            root.recount()
+            root.showList(root.spaceKey)
         }
-        onLoadFailed: root.ready = true
+        onLoadFailed: { root.ready = true; root.showList(root.spaceKey) }
     }
 
     function openMenu() {
@@ -410,7 +437,7 @@ PanelWindow {
 
                         Text {
                             visible: input.text === "" && !input.inputMethodComposing
-                            text: "Add a note/task…  (Shift+Enter = new line)"
+                            text: "Nota/tarefa para " + root.spaceLabel + "…  (Shift+Enter = nova linha)"
                             font.pixelSize: root.px(12)
                             color: Theme.textDim
                             opacity: 0.7
@@ -424,7 +451,7 @@ PanelWindow {
                     height: root.px(40)
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: "Nothing to do"
+                    text: "Nada pendente em " + root.spaceLabel
                     font.pixelSize: root.px(11)
                     color: Theme.textDim
                 }

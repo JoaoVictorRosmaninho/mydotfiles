@@ -389,6 +389,37 @@ mkdir -p "$HOME/Pictures/Wallpapers" "$CONFIG_DIR/quickshell/state"
 find "$SRC" -type f \( -name "*.sh" -o -name "*.py" \) -exec chmod +x {} \;
 
 # --------------------------------------------------
+# Claude Code hooks: agent status per project space (AgentStatus.qml)
+# --------------------------------------------------
+# Adds ~/.config/agent-status/agent-status to the hook events it needs, next to
+# whatever hooks are already there (other tools' hooks are kept). Idempotent.
+
+section "Claude Code hooks"
+
+CLAUDE_SETTINGS="$HOME/.claude/settings.json"
+if command -v jq >/dev/null 2>&1; then
+    mkdir -p "$HOME/.claude"
+    [[ -s "$CLAUDE_SETTINGS" ]] || echo '{}' > "$CLAUDE_SETTINGS"
+    cp -a "$CLAUDE_SETTINGS" "$CLAUDE_SETTINGS.bak-$TIMESTAMP"
+    if jq --arg cmd '"$HOME/.config/agent-status/agent-status"' '
+        def ours: {type:"command", command:$cmd, timeout:5};
+        def add($ev; $matcher):
+            .hooks[$ev] = ((.hooks[$ev] // []) | map(select((.hooks // []) | all(.command != $cmd))))
+                          + [ (if $matcher then {matcher:$matcher} else {} end) + {hooks:[ours]} ];
+        .hooks = (.hooks // {})
+        | add("UserPromptSubmit"; null) | add("PostToolUse"; "*") | add("PermissionRequest"; "*")
+        | add("Notification"; null) | add("Stop"; null) | add("StopFailure"; null) | add("SessionEnd"; null)
+    ' "$CLAUDE_SETTINGS.bak-$TIMESTAMP" > "$CLAUDE_SETTINGS.new" && mv "$CLAUDE_SETTINGS.new" "$CLAUDE_SETTINGS"; then
+        success "agent-status hooks set in $CLAUDE_SETTINGS (backup: .bak-$TIMESTAMP)."
+    else
+        rm -f "$CLAUDE_SETTINGS.new"
+        remember "Could not update $CLAUDE_SETTINGS; agent status in the bar will not work."
+    fi
+else
+    remember "jq not installed; Claude Code hooks for the agent status were not set."
+fi
+
+# --------------------------------------------------
 # 8. fish plugins and theme
 # --------------------------------------------------
 

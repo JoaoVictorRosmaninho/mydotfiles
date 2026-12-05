@@ -596,36 +596,81 @@ Scope {
                 anchors.centerIn: parent
                 gap: 5
 
-                // Current space (Spaces.qml): its name opens the picker
-                Rectangle {
-                    id: spaceChip
-                    Layout.alignment: Qt.AlignCenter
-                    visible: !root.vertical
-                    readonly property int base: root.panelThick - 10
-                    implicitHeight: base
-                    implicitWidth: spaceLbl.implicitWidth + base
-                    radius: base / 2
-                    color: spaceMa.containsMouse ? Qt.alpha(Theme.accent, 0.22) : Qt.alpha(Theme.accent, 0.10)
-                    border.width: 1
-                    border.color: Qt.alpha(Theme.accent, Spaces.current === 0 ? 0.15 : 0.45)
-                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                // Every space (Spaces.qml): the current one shows its git branch;
+                // the dot is the coding agent's state there (AgentStatus.qml)
+                Repeater {
+                    model: root.vertical ? [] : Spaces.existing()
 
-                    Text {
-                        id: spaceLbl
-                        anchors.centerIn: parent
-                        text: (Spaces.current === 0 ? "\uf015  " : "\uf07b  ") + Spaces.currentName
-                        color: Spaces.current === 0 ? Theme.textDim : Theme.text
-                        font.family: root.barFont
-                        font.pixelSize: root.s(11)
-                        font.bold: true
-                    }
+                    delegate: Rectangle {
+                        id: spaceChip
+                        required property int modelData
+                        readonly property int k: modelData
+                        readonly property bool isCurrent: k === Spaces.current
+                        readonly property string agent: AgentStatus.stateOf(k)
+                        readonly property var git: Spaces.gitOf(k)
+                        readonly property int base: root.panelThick - 10
+                        readonly property string label: {
+                            const n = Spaces.nameOf(k);
+                            return n.length > 14 ? n.substring(0, 13) + "…" : n;
+                        }
+                        Layout.alignment: Qt.AlignCenter
+                        implicitHeight: base
+                        implicitWidth: chipRow.implicitWidth + base * 0.9
+                        radius: base / 2
+                        color: isCurrent ? Qt.alpha(Theme.accent, spaceMa.containsMouse ? 0.30 : 0.22)
+                             : spaceMa.containsMouse ? Qt.alpha(Theme.accent, 0.14) : Qt.alpha(Theme.text, 0.05)
+                        border.width: isCurrent ? 1 : 0
+                        border.color: Qt.alpha(Theme.accent, 0.5)
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
-                    MouseArea {
-                        id: spaceMa
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: mouse => mouse.button === Qt.RightButton ? Spaces.step(1) : Spaces.pick()
+                        Row {
+                            id: chipRow
+                            anchors.centerIn: parent
+                            spacing: 5
+
+                            Rectangle {
+                                id: agentDot
+                                visible: spaceChip.agent !== ""
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: root.s(7); height: width; radius: width / 2
+                                color: spaceChip.agent === "waiting" || spaceChip.agent === "error" ? Theme.danger
+                                     : spaceChip.agent === "working" ? Theme.accent : Theme.ok
+                                SequentialAnimation on opacity {
+                                    running: spaceChip.agent === "waiting"
+                                    loops: Animation.Infinite
+                                    onRunningChanged: if (!running) agentDot.opacity = 1
+                                    NumberAnimation { to: 0.25; duration: 600 }
+                                    NumberAnimation { to: 1; duration: 600 }
+                                }
+                            }
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: (spaceChip.k === 0 ? "\uf015 " : "") + spaceChip.label
+                                color: spaceChip.isCurrent ? Theme.text : Theme.textDim
+                                font.family: root.barFont
+                                font.pixelSize: root.s(11)
+                                font.bold: spaceChip.isCurrent
+                            }
+
+                            Text {
+                                visible: spaceChip.isCurrent && spaceChip.git !== null
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: spaceChip.git ? "\ue725 " + spaceChip.git.branch
+                                      + (spaceChip.git.dirty > 0 ? "  ±" + spaceChip.git.dirty : "") : ""
+                                color: spaceChip.git && spaceChip.git.dirty > 0 ? Theme.accent : Theme.textDim
+                                font.family: root.barFont
+                                font.pixelSize: root.s(10)
+                            }
+                        }
+
+                        MouseArea {
+                            id: spaceMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: mouse => mouse.button === Qt.RightButton ? Spaces.pick() : Spaces.goSpace(spaceChip.k)
+                        }
                     }
                 }
 

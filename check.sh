@@ -198,6 +198,16 @@ done
     || fail "login shell is not $LOGIN_SHELL"
 
 # --------------------------------------------------
+title "Claude Code"
+
+if [[ -f "$HOME/.claude/settings.json" ]]; then
+    N_HOOKS=$(jq '[.hooks // {} | .[][] | .hooks[]? | select(.command | tostring | contains("agent-status"))] | length' "$HOME/.claude/settings.json" 2>/dev/null || echo 0)
+    [[ "$N_HOOKS" -ge 7 ]] && ok "agent-status hooks present ($N_HOOKS events)" \
+        || fail "agent-status hooks missing in ~/.claude/settings.json ($N_HOOKS of 7) — run ./install.sh --skip-packages"
+else
+    warn "~/.claude/settings.json not found (Claude Code not set up)"
+fi
+
 title "Repository"
 # --------------------------------------------------
 
