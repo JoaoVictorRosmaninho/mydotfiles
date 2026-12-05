@@ -596,9 +596,42 @@ Scope {
                 anchors.centerIn: parent
                 gap: 5
 
+                // Current space (Spaces.qml): its name opens the picker
+                Rectangle {
+                    id: spaceChip
+                    Layout.alignment: Qt.AlignCenter
+                    visible: !root.vertical
+                    readonly property int base: root.panelThick - 10
+                    implicitHeight: base
+                    implicitWidth: spaceLbl.implicitWidth + base
+                    radius: base / 2
+                    color: spaceMa.containsMouse ? Qt.alpha(Theme.accent, 0.22) : Qt.alpha(Theme.accent, 0.10)
+                    border.width: 1
+                    border.color: Qt.alpha(Theme.accent, Spaces.current === 0 ? 0.15 : 0.45)
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                    Text {
+                        id: spaceLbl
+                        anchors.centerIn: parent
+                        text: (Spaces.current === 0 ? "\uf015  " : "\uf07b  ") + Spaces.currentName
+                        color: Spaces.current === 0 ? Theme.textDim : Theme.text
+                        font.family: root.barFont
+                        font.pixelSize: root.s(11)
+                        font.bold: true
+                    }
+
+                    MouseArea {
+                        id: spaceMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouse => mouse.button === Qt.RightButton ? Spaces.step(1) : Spaces.pick()
+                    }
+                }
+
                 Repeater {
                     model: Mango.tagsFor(wsItem.QsWindow.window && wsItem.QsWindow.window.screen
-                        ? wsItem.QsWindow.window.screen.name : "")
+                        ? wsItem.QsWindow.window.screen.name : "").filter(t => Spaces.spaceOfTag(t.id) === Spaces.current)
                     delegate: Rectangle {
                         id: dot
                         required property var modelData
@@ -619,7 +652,7 @@ Scope {
 
                         Text {
                             anchors.centerIn: parent
-                            text: dot.modelData.id
+                            text: Spaces.tabOfTag(dot.modelData.id)
                             color: dot.modelData.focused || dot.modelData.urgent ? Theme._bgBase : Theme.textDim
                             font.family: root.barFont
                             font.pixelSize: s(11)
@@ -639,7 +672,7 @@ Scope {
 
             WheelHandler {
                 acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-                onWheel: e => e.angleDelta.y > 0 ? Mango.nextTag() : Mango.prevTag()
+                onWheel: e => Spaces.goTab(Spaces.stepTab(e.angleDelta.y > 0 ? -1 : 1))
             }
         }
     }

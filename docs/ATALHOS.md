@@ -6,7 +6,8 @@
 ## Conceitos em 1 minuto
 
 - **`Super`** (a tecla Windows) comanda o gerenciador de janelas. **`Alt` fica livre para os apps** (voltar/avançar no navegador, mover linha no VS Code...). A exceção é o `Alt+Tab`.
-- **Tags** são as "áreas de trabalho" 1 a 9. Diferente de um desktop comum, cada tag tem um **propósito fixo** e um **layout próprio** (veja [o mapa](#o-mapa-de-tags)). A barra só mostra as tags que têm janelas.
+- **Spaces** são contextos de trabalho. O **home** é o space do dia a dia: 9 abas (tags), cada uma com **propósito fixo** e **layout próprio** (veja [o mapa](#o-mapa-de-tags)). Cada **projeto** ganha um space próprio, com o nome da pasta e **5 abas** só dele: **tudo o que está num space é do mesmo trabalho** (editor, terminais, navegador daquele projeto). São até 4 spaces de projeto.
+- **Abas** são as "áreas de trabalho" dentro do space atual. A barra mostra o **nome do space** e só as abas dele que têm janelas.
 - **Layouts** decidem como as janelas se organizam: `tile` (principal + pilha), `center_tile` (principal no centro), `monocle` (uma por vez, tela cheia), `scroller` (colunas lado a lado, roláveis), `grid`.
 - **Scratchpad** é uma janela que **aparece por cima de qualquer tag** com uma tecla e **some** com a mesma tecla. Serve para consultas rápidas sem perder o lugar.
 - **Janela principal (master)** é a maior do layout. `Super+Enter` troca a janela focada com ela.
@@ -70,24 +71,35 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 | `Super+O` | **Sobreposição**: a janela fica sempre por cima das outras (bom para uma calculadora, um vídeo ou um log) |
 | `Super+Shift+G` | **Global**: a janela aparece em **todas** as tags (bom para uma doc de referência) |
 
-### Tags: navegar
+### Spaces
 
 | Atalho | O que faz |
 | --- | --- |
-| `Super+1..9` | Vai para a tag. **Apertar a da tag em que você já está volta para a anterior** |
-| `Super+Tab` | Alterna entre as **duas últimas tags** (1 → 5 → 1 → 5...) |
-| `Super+Ctrl+←` / `→` | Tag anterior / próxima (pela numeração) |
-| `Super` + rolar o mouse | Tag anterior / próxima, pulando as vazias |
-| `Super+Ctrl+N` | Vai para a **primeira tag vazia** (prefere 6–9, as de task) |
+| `Super+Ctrl+1` | Vai para o **home** |
+| `Super+Ctrl+2..5` | Vai para o space de projeto 1..4, **na aba em que você estava nele**. Se ainda não existir, pede a pasta e cria |
+| `Super+Ctrl+Space` | **Seletor por nome**: lista os spaces (com quantas janelas cada um tem), e também criar, renomear e fechar |
+| `Super+Shift+J` / `K` | Próximo / anterior space |
+| `Super+Ctrl+N` | **Novo space**: escolha a pasta do projeto (rofi com as suas pastas recentes); ele nasce com um terminal nela e com o nome dela |
+| `Super+Ctrl+W` | Fecha o space atual (**só se estiver vazio**: nunca fecha janelas) |
 
-### Tags: mover janelas
+### Abas: navegar (dentro do space)
 
 | Atalho | O que faz |
 | --- | --- |
-| `Super+Shift+1..9` | Move a janela para a tag e vai junto |
-| `Super+Ctrl+Shift+←` / `→` | Move a janela para a tag anterior / próxima e vai junto |
-| `Super+N` / `Super+Shift+N` | Joga a janela para a próxima / anterior tag |
-| `Super+Ctrl+Shift+N` | Leva a janela para a primeira tag vazia |
+| `Super+1..9` | Vai para a aba (no home, 1–9; num projeto, 1–5). **Apertar a aba em que você já está volta para a anterior** |
+| `Super+Tab` | Alterna entre as **duas últimas abas** usadas, mesmo se forem de spaces diferentes |
+| `Super+Ctrl+←` / `→` | Aba anterior / próxima do space |
+| `Super` + rolar o mouse | Aba anterior / próxima, pulando as vazias (atravessa spaces) |
+
+### Abas: mover janelas
+
+| Atalho | O que faz |
+| --- | --- |
+| `Super+Shift+1..9` | Move a janela para a aba do space atual e vai junto |
+| `Super+Ctrl+Shift+←` / `→` | Move a janela para a aba anterior / próxima e vai junto |
+| `Super+N` / `Super+Shift+N` | Mesma coisa: joga a janela para a próxima / anterior aba |
+| `Super+Ctrl+Shift+1..5` | Leva a janela para **outro space** (1 = home), na última aba usada nele, e vai junto |
+
 
 ### Layouts
 
@@ -145,7 +157,8 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 
 | Onde | Clique esquerdo | Outros |
 | --- | --- | --- |
-| Tags (números) | Vai para a tag | Rolar: tag anterior/próxima |
+| Nome do space (chip com ícone) | Seletor de spaces | Direito: próximo space |
+| Abas (números) | Vai para a aba | Rolar: aba anterior/próxima |
 | Título da janela | — | — |
 | Relógio | Calendário | Direito: customizar a barra (posição, estilo, módulos) |
 | Mídia (texto rolando) | Play/pause | Direito: próxima · Meio: anterior |
@@ -164,21 +177,27 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 
 ## O mapa de tags
 
-| Tag | Propósito | Layout inicial | Abre sozinho aqui |
-| --- | --- | --- | --- |
-| **1** | Navegador | `monocle` | Chrome |
-| **2** | Código | `center_tile` | VS Code |
-| **3** | Chat e e-mail | `center_tile` | — (o Slack mora no scratchpad `Super+B`) |
-| **4** | Terminais | `scroller` | — |
-| **5** | Notas e docs | `tile` | — |
-| **6–9** | Tasks e protótipos | `scroller` | — |
+**Home** (`Super+Ctrl+1`):
+
+| Aba | Propósito | Layout inicial |
+| --- | --- | --- |
+| **1** | Navegador | `monocle` |
+| **2** | Código | `center_tile` |
+| **3** | Chat e e-mail (o Slack mora no scratchpad `Super+B`) | `center_tile` |
+| **4** | Terminais | `scroller` |
+| **5** | Notas e docs | `tile` |
+| **6–9** | Coisas avulsas | `scroller` |
+
+**Spaces de projeto** (`Super+Ctrl+2..5`): 5 abas, todas em `scroller`. Sugestão de uso, que não é imposta: aba 1 o editor, aba 2 os terminais, aba 3 o navegador do projeto (docs, localhost), 4 e 5 livres.
+
+> Por baixo, os spaces são tags do mango: home = tags 1–9; o space 1 = tags 10–14, o 2 = 15–19, o 3 = 20–24, o 4 = 25–29. As janelas pertencem às tags, então nada se perde se o Quickshell reiniciar; os nomes e pastas dos spaces ficam em `~/.config/quickshell/state/spaces.json`.
 
 Por que esses layouts:
 - **`monocle` no navegador:** uma janela grande; quem navega são as abas.
 - **`center_tile` no código e no chat:** no ultrawide, uma janela sozinha fica **centralizada** com largura confortável, em vez de esticada em 2560 px. Duas janelas ficam lado a lado; três ou mais deixam a principal no meio.
 - **`scroller` nos terminais e nas tasks:** cada janela nova vira uma coluna (metade da tela por padrão). Cabem 2 ou 3 lado a lado, e o resto fica à direita, alcançável com `Super+←/→`.
 
-> Janelas **novas** do Chrome e do VS Code sempre nascem nas tags 1 e 2, mesmo se você abrir de outra tag. Para usar uma delas numa task, mova com `Super+Shift+<n>`.
+> Uma janela nova sempre abre na aba em que você está. Por isso o navegador e o editor de um projeto vivem dentro do space dele.
 
 ---
 
@@ -190,13 +209,13 @@ Por que esses layouts:
 2. `Super+B`: dá uma olhada no Slack. `Super+B` de novo esconde.
 3. `Super+4`: abra 2 ou 3 terminais (`Super+Shift+Enter`). No scroller eles ficam em colunas; `Super+←/→` passa de um para o outro.
 
-### 2. Uma task nova ou um protótipo rápido
+### 2. Começar a trabalhar num projeto (ou num protótipo)
 
-1. `Super+Ctrl+N`: você cai na primeira tag livre (a 6, por exemplo). A barra passa a mostrar o "6".
-2. Abra o que precisar: `Super+Shift+Enter` para um terminal, e traga o editor da tag 2 com `Super+2` e depois `Super+Shift+6` (o VS Code abriria na 2).
-3. Ajuste as colunas: foque uma e use `Super+Shift+X` até ficar 1/3, 1/2 ou 2/3. Para uma coluna ocupar tudo por um momento, `Super+Shift+E`.
-4. Precisa consultar o código principal? `Super+2`, e depois `Super+Tab` para voltar à task. Repita à vontade: `Super+Tab` sempre alterna entre as duas.
-5. Terminou: feche as janelas da task (`Super+Q`) e a tag some da barra.
+1. `Super+Ctrl+N`: escolha a pasta do projeto no rofi (as recentes do `zoxide` e as de `~/projects`). Você cai no space novo, com o nome da pasta na barra e um terminal já nela.
+2. Monte o contexto: `Super+1` e abra o editor (`code .` no terminal); `Super+2` e abra mais terminais (`Super+Shift+Enter`); `Super+3` e abra o navegador do projeto. Tudo isso é **só desse projeto**.
+3. Ajuste as colunas do scroller: foque uma e use `Super+Shift+X` até ficar 1/3, 1/2 ou 2/3. Para uma coluna ocupar tudo por um momento, `Super+Shift+E`.
+4. Outro projeto em paralelo? `Super+Ctrl+N` de novo. Para alternar entre eles: `Super+Ctrl+2` / `Super+Ctrl+3` (cada um volta na aba em que você estava), ou `Super+Shift+J/K`, ou `Super+Ctrl+Space` para escolher pelo nome.
+5. Terminou o projeto: feche as janelas dele (`Super+Q`) e feche o space (`Super+Ctrl+W`). O home e os outros spaces não são afetados.
 
 ### 3. Interrupção sem perder o lugar
 

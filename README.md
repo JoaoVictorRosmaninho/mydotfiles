@@ -59,15 +59,19 @@ Just made some tweaks to it. Give it some love: [hyprquickpaper](https://github.
 | `Super + Enter` | Swap focused window with the master |
 | `Super + F` / `Super + Shift + M` | Fullscreen / maximize |
 | `Super + Space` | Toggle floating |
-| `Super + 1..9` | View tag (pressing the current one goes back to the previous tag) |
-| `Super + Tab` | Flip between the last two tags |
-| `Super + Ctrl + N` | Go to the first empty tag (task tags 6–9 first; `+ Shift` takes the window) |
+| `Super + 1..9` | Tab of the current space (home: 1–9, project space: 1–5); pressing the current one goes back |
+| `Super + Tab` | Flip between the last two tabs |
+| `Super + Ctrl + 1..5` | Space: 1 = home, 2..5 = project spaces (an unused one asks for a folder) |
+| `Super + Ctrl + Space` | Space picker by name (also create / rename / close) |
+| `Super + Shift + J / K` | Next / previous space |
+| `Super + Ctrl + N` / `Super + Ctrl + W` | New project space (pick a folder) / close the current one if empty |
 | `Super + ;` | Jump labels: press the letter shown over a window to focus it |
 | `Super + U` / `Super + B` | Scratchpad terminal / Slack (show and hide over any tag) |
 | `Super + Alt + R` | Resize mode: arrows (`Shift` = bigger steps), `Esc` or `Enter` leaves |
-| `Super + Shift + 1..9` | Move window to tag |
-| `Super + Ctrl + ← →` | Previous / next tag (`+ Shift`: take the window along) |
-| `Super + N` / `Super + Shift + N` | Throw window to next / previous tag |
+| `Super + Shift + 1..9` | Move window to a tab of the current space |
+| `Super + Ctrl + Shift + 1..5` | Move window to another space |
+| `Super + Ctrl + ← →` | Previous / next tab of the space (`+ Shift`: take the window along) |
+| `Super + N` / `Super + Shift + N` | Throw window to next / previous tab |
 | `Super + T / M / G / S` | Layout: tile / monocle / grid / scroller (`Super + C` cycles) |
 | `Alt + Tab` | Overview of all windows |
 | `Super + Shift + Z` | Scratchpad |
@@ -94,17 +98,17 @@ Each tag has a fixed purpose, so `Super+<n>` always lands in the same place; qui
 
 | Tag | Purpose | Layout |
 | --- | --- | --- |
-| 1 | Browser (Chrome opens here) | monocle |
+| 1 | Browser | monocle |
 | 2 | Code (VS Code opens here) | center_tile |
 | 3 | Chat / e-mail | center_tile |
 | 4 | Terminals | scroller |
 | 5 | Notes / docs | tile |
 | 6–9 | Tasks and prototypes | scroller |
 
-- **New task:** `Super+Ctrl+N` goes to a free task tag; open editor + terminal + browser there, they become scroller columns (`Super+Shift+X` cycles 1/3 · 1/2 · 2/3 · full). `Super+Tab` flips between the task and the previous tag.
+- **Project spaces** (idea from [omarchy-spaces](https://github.com/t4t5/omarchy-spaces)): the table above is the **home** space. `Super+Ctrl+N` opens a space for a project folder, with 5 tabs of its own (scroller), named after the folder; everything in it belongs to that project. `Super+Ctrl+1..5` switches spaces (each comes back on the tab you left), `Super+Ctrl+Space` picks by name. Implemented in `quickshell/Spaces.qml` on top of mango tags (home = 1–9, spaces = 10–29, `tag_num=29`).
 - **Quick look:** `Super+B` shows Slack over the current tag, `Super+U` a terminal; the same key hides them. Clicking a Slack notification shows the scratchpad.
 - **Many windows:** `Super+;` shows a letter over each window; `Super+Shift+G` keeps a reference window (doc, log, video) on every tag.
-- Chrome and VS Code windows always open on tags 1 and 2 (`rules.conf`); to use one in a task tag, move it with `Super+Shift+<n>`.
+- A new window opens on the tab you are on, so a project's browser and editor live in its space.
 
 ### What changed from the Hyprland version
 
@@ -342,6 +346,7 @@ Caminhos começando com `./` dentro de `source=` são relativos a `~/.config/man
 | Arquivo | Propósito |
 | --- | --- |
 | `shell.qml` | Ponto de entrada: instancia todos os componentes abaixo. A primeira linha `//@ pragma UseQApplication` é obrigatória para os menus de clique direito do tray (mudar pragma exige reiniciar o `qs`). |
+| `Spaces.qml` | **Novo.** Spaces de projeto sobre as tags do mango: home = tags 1–9, 4 spaces × 5 abas = tags 10–29. Guarda nomes, pastas e a última aba de cada space em `state/spaces.json`; IPC `qs ipc call spaces …` (usado pelos atalhos). Mostrado na barra pelo módulo de tags. |
 | `Mango.qml` | **Novo.** Integração com o mango. Roda `mmsg watch all-monitors` e expõe `monitors`, `focusedMonitor`, `activeClient`, `tagsFor(monitor)`, `viewTag()`, `focusApp(desktopEntry, appName)` e `dispatch()`. Substitui o `Quickshell.Hyprland` do original. |
 | `Bar.qml` | Barra superior: módulos, estilos, calendar popup e painel de customização (botão direito no relógio). A fonte é definida em `barFont`, perto do topo. Módulo `mic` (`micC`): clique muta/desmuta **todos** os microfones (`PwNodeType.AudioSource`); fica **vermelho** quando algum app está capturando áudio (`AudioInStream`, ignorando medidores de nível) e cortado quando mutado; botão direito abre o `pavucontrol` na aba de entrada. Módulo `shot` (`shotC`): clique abre o `flameshot gui`, botão direito captura a tela inteira para a área de transferência. O módulo `tray` (componente `trayC`) mostra os ícones da bandeja via `Quickshell.Services.SystemTray`. Clique esquerdo abre o app, o direito abre o menu, o do meio faz a ação secundária. O próprio Quickshell faz o papel de *StatusNotifierWatcher*. |
 | `Lock.qml` | **Novo.** Tela de bloqueio (substitui o hyprlock). Wallpaper desfocado, relógio, campo de senha e música tocando. Autentica via PAM em `/etc/pam.d/system-auth`. |
