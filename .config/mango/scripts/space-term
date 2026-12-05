@@ -17,7 +17,13 @@ cmd=${3:-}
 [ -d "$dir" ] || dir=$HOME
 
 session="sp-$(printf '%s' "$name" | tr -c 'A-Za-z0-9_-' '_')"
-shell=${SHELL:-/bin/sh}
+
+# The user's login shell (fish), not whatever $SHELL the caller had: tmux takes
+# its default shell from the environment that starts the server, so a caller
+# started from a bash would otherwise give every window of the space a bash.
+shell=$(getent passwd "$(id -un)" | cut -d: -f7)
+[ -x "$shell" ] || shell=${SHELL:-/bin/sh}
+export SHELL="$shell"
 
 # Run a command in the new window, then keep a shell open there
 if [ -n "$cmd" ]; then
