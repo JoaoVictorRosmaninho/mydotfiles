@@ -63,7 +63,7 @@ Just made some tweaks to it. Give it some love: [hyprquickpaper](https://github.
 | `Super + Tab` | Flip between the last two tabs |
 | `Super + Ctrl + 1..5` | Space: 1 = home, 2..5 = project spaces (an unused one asks for a folder) |
 | `Super + Ctrl + Space` | Space picker by name (also create / rename / close) |
-| `Super + Shift + J / K` | Next / previous space |
+| `Super + Shift + J / K` | Previous (left in the bar) / next (right) space |
 | `Super + Ctrl + N` / `Super + Ctrl + W` | New project space (pick a folder) / close the current one if empty |
 | `Super + ;` | Jump labels: press the letter shown over a window to focus it |
 | `Super + U` / `Super + B` | Scratchpad terminal / Slack (show and hide over any tag) |

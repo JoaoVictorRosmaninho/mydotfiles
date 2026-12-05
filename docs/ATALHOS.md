@@ -78,7 +78,7 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 | `Super+Ctrl+1` | Vai para o **home** |
 | `Super+Ctrl+2..5` | Vai para o space de projeto 1..4, **na aba em que você estava nele**. Se ainda não existir, pede a pasta e cria |
 | `Super+Ctrl+Space` | **Seletor por nome**: lista os spaces (com quantas janelas cada um tem), e também criar, renomear e fechar |
-| `Super+Shift+J` / `K` | Próximo / anterior space |
+| `Super+Shift+J` / `K` | Space anterior (à esquerda na barra) / próximo (à direita) |
 | `Super+Ctrl+N` | **Novo space**: escolha a pasta do projeto (rofi com as suas pastas recentes); ele nasce com um terminal nela e com o nome dela |
 | `Super+Ctrl+W` | Fecha o space atual (**só se estiver vazio**: nunca fecha janelas) |
 
