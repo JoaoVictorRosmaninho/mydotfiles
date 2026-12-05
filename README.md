@@ -66,6 +66,11 @@ Just made some tweaks to it. Give it some love: [hyprquickpaper](https://github.
 | `Super + Shift + J / K` | Previous (left in the bar) / next (right) space |
 | `Super + Ctrl + N` / `Super + Ctrl + W` | New project space (pick a folder) / close the current one if empty |
 | `Super + ;` | Jump labels: press the letter shown over a window to focus it |
+| `Super + ,` | Find any window of any space by name (rofi) |
+| `Super + Backspace` | Previous window, even in another space |
+| `Super + .` | Next coding agent waiting for you (its space and terminal) |
+| `Super + Alt + F` | Focus mode: only agents and critical notifications pop up |
+| `Caps` / `Tab` (kanata) | Tap Esc / Tab; hold Super / arrows layer (`HJKL`). Panic exit: `LCtrl + Space + Esc` |
 | `Super + U` / `Super + B` | Scratchpad terminal / Slack (show and hide over any tag) |
 | `Super + Alt + R` | Resize mode: arrows (`Shift` = bigger steps), `Esc` or `Enter` leaves |
 | `Super + Shift + 1..9` | Move window to a tab of the current space |

@@ -101,6 +101,44 @@ Scope {
         lastState = next;
     }
 
+    // ---- Super+. : go to the next agent that wants you (waiting, then error,
+    // then finished-and-unseen), oldest first, other spaces before this one;
+    // then focus its terminal (Claude Code titles start with ✳ or a spinner)
+    readonly property var attentionRank: ({ waiting: 3, error: 2, done: 1 })
+    property int attentionSpace: -1
+    function attention() {
+        const list = sessions.filter(s => attentionRank[s.state] && !(s.state === "done" && seenDone[s.session]));
+        if (!list.length) {
+            Quickshell.execDetached(["notify-send", "-a", "Spaces", "-t", "1500", "Nenhum agente esperando por você"]);
+            return;
+        }
+        list.sort((a, b) => (attentionRank[b.state] - attentionRank[a.state])
+                         || ((a.space === Spaces.current) - (b.space === Spaces.current))
+                         || (a.time - b.time));
+        attentionSpace = list[0].space;
+        Spaces.goSpace(attentionSpace);
+        if (!agentWindow.running) agentWindow.running = true;
+    }
+    Process {
+        id: agentWindow
+        command: ["mmsg", "get", "all-clients"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let list = [];
+                try { list = JSON.parse(text).clients || []; } catch (e) { return; }
+                const k = root.attentionSpace;
+                const w = list.find(c => c.tags && c.tags.length && Spaces.spaceOfTag(c.tags[0]) === k
+                                         && /^[✳✻✽✶✢·◐◓◑◒⠀-⣿]/.test(c.title || ""));
+                if (w) Spaces.jumpTo(w);
+            }
+        }
+    }
+    IpcHandler {
+        target: "agents"
+        function next(): void { root.attention(); }
+        function list(): string { return JSON.stringify(root.sessions.map(s => [Spaces.nameOf(s.space), s.state, s.cwd])); }
+    }
+
     // notify-send -A waits for the click and prints the action: then go to the space
     Component {
         id: notifier

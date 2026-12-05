@@ -49,5 +49,11 @@ if command -v swayidle >/dev/null && ! pgrep -x swayidle >/dev/null; then
         before-sleep 'qs ipc call lock lock' &
 fi
 
+# 6b. kanata: Caps = Esc/Super, Tab hold = arrows (~/.config/kanata/kanata.kbd).
+#     Needs the user in the "input" group; Lctrl+Space+Esc quits it.
+if command -v kanata >/dev/null && ! pgrep -x kanata >/dev/null; then
+    kanata -c "$HOME/.config/kanata/kanata.kbd" >"${XDG_CACHE_HOME:-$HOME/.cache}/kanata.log" 2>&1 &
+fi
+
 # 7. Quickshell: bar (with system tray), notifications, OSDs, menus, lock screen
 pgrep -x 'qs|quickshell' >/dev/null || qs >"${XDG_CACHE_HOME:-$HOME/.cache}/quickshell.log" 2>&1 &

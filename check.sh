@@ -197,6 +197,17 @@ done
 [[ "$(getent passwd "$USER" | cut -d: -f7)" == "$LOGIN_SHELL" ]] && ok "login shell is $LOGIN_SHELL" \
     || fail "login shell is not $LOGIN_SHELL"
 
+if command -v kanata >/dev/null; then
+    if kanata -c "$HOME/.config/kanata/kanata.kbd" --check >/dev/null 2>&1; then
+        [[ -n "$(live_pid kanata)" ]] && ok "kanata running (Caps = Esc/Super, Tab hold = arrows)" \
+            || warn "kanata not running — started by mango/autostart.sh (log: ~/.cache/kanata.log)"
+    else
+        fail "kanata.kbd is invalid — kanata -c ~/.config/kanata/kanata.kbd --check"
+    fi
+else
+    warn "kanata not installed (sudo xbps-install -S kanata)"
+fi
+
 # --------------------------------------------------
 title "Claude Code"
 

@@ -236,6 +236,56 @@ Scope {
         goSpace(0);
     }
 
+    // ---- window finder (Super+/): every window of every space, by name
+    property var finderClients: []
+    Process {
+        id: clientsReader
+        command: ["mmsg", "get", "all-clients"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let list = [];
+                try { list = JSON.parse(text).clients || []; } catch (e) { return; }
+                // current space first, then by space and tab
+                list.sort((a, b) => root.sortKey(a) - root.sortKey(b));
+                root.finderClients = list;
+                const lines = list.map(c => root.describe(c));
+                finderPicker.command = ["sh", "-c", "printf '%s\\n' \"$@\" | rofi -dmenu -i -format i -p janela -mesg 'qualquer pedaço do nome, app ou space'", "find"].concat(lines);
+                finderPicker.running = true;
+            }
+        }
+    }
+    function sortKey(c) {
+        const t = c.tags && c.tags.length ? c.tags[0] : 0;
+        if (!t) return 9999;                              // scratchpads last
+        const k = spaceOfTag(t);
+        return (k === current ? 0 : (k + 1) * 100) + t;
+    }
+    function describe(c) {
+        const t = c.tags && c.tags.length ? c.tags[0] : 0;
+        const where = t ? nameOf(spaceOfTag(t)) + " › " + tabOfTag(t) : "scratchpad";
+        const title = (c.title || "").length > 70 ? c.title.substring(0, 69) + "…" : (c.title || "");
+        return where + "    " + (c.appid || "?") + " — " + title;
+    }
+    Process {
+        id: finderPicker
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const i = parseInt(text.trim());
+                if (isNaN(i) || i < 0 || i >= root.finderClients.length) return;
+                root.jumpTo(root.finderClients[i]);
+            }
+        }
+    }
+    function findWindow() { if (!clientsReader.running && !finderPicker.running) clientsReader.running = true; }
+
+    // Show and focus a client: switch to its tab, or show it if it is a hidden scratchpad
+    function jumpTo(c) {
+        const t = c.tags && c.tags.length ? c.tags[0] : 0;
+        if (c.is_namedscratchpad && !c.is_visible) Mango.dispatch("toggle_named_scratchpad," + c.appid + ",none");
+        else if (t) view(t);
+        Mango.dispatch("focusid," + c.id);
+    }
+
     // ---- git per space: { k: { branch, dirty } }, refreshed every 5 s
     property var git: ({})
     function gitOf(k) { return git[k] || null; }
@@ -285,6 +335,7 @@ Scope {
         function next(): void { root.step(1); }
         function prev(): void { root.step(-1); }
         function pick(): void { root.pick(); }
+        function find(): void { root.findWindow(); }
         function terminal(): void { root.terminal(); }
         function layout(): void { if (root.current > 0) root.openLayout(root.current, false); }
         function create(): void { root.create(); }

@@ -1,0 +1,44 @@
+;; kanata — home-row comfort for the tiling workflow (started by mango/autostart.sh)
+;;
+;;   Caps Lock   tap = Esc            hold = Super (Caps+J/K, Caps+Enter, ...)
+;;   Tab         tap = Tab            hold = navigation layer:
+;;                 H J K L = ← ↓ ↑ →    Y / O = Home / End    U / I = PgUp / PgDn
+;;                 Backspace = Delete
+;;
+;; Escape hatch if the keyboard ever misbehaves: hold Left Ctrl + Space + Esc
+;; (kanata quits and the keyboard goes back to normal).
+;; Check after editing:  kanata -c ~/.config/kanata/kanata.kbd --check
+;; Apply:                pkill -x kanata; kanata -c ~/.config/kanata/kanata.kbd &
+
+(defcfg
+  process-unmapped-keys no
+  ;; the physical Caps Lock key never toggles caps lock (Shift still works)
+)
+
+(defsrc
+  tab  y    u    i    o    bspc
+  caps h    j    k    l
+)
+
+(defvar
+  tap-time  200
+  hold-time 200
+)
+
+(defalias
+  ;; Super as soon as another key is pressed while Caps is down (fast combos)
+  cap (tap-hold-press $tap-time $hold-time esc lmet)
+  ;; nav layer only when a key is pressed AND released during the hold, so
+  ;; quick "Tab then letter" typing still gives a Tab
+  nav (tap-hold-release $tap-time $hold-time tab (layer-while-held nav))
+)
+
+(deflayer base
+  @nav y    u    i    o    bspc
+  @cap h    j    k    l
+)
+
+(deflayer nav
+  _    home pgup pgdn end  del
+  _    left down up   rght
+)

@@ -963,8 +963,13 @@ Scope {
         Mod {
             baseSize: root.sizeNetIcon
             yOffset: root.iconYOffset
-            text: "\uDB80\uDC9A"
-            onClicked: root.run("qs ipc call notifications toggle")
+            // bell; a target with the held count while focus mode is on
+            text: Focus.on ? "\uDB81\uDCFE" + (Focus.held ? " " + Focus.held : "") : "\uDB80\uDC9A"
+            color: Focus.on ? Theme.accent : Theme.text
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) Focus.toggle();
+                else root.run("qs ipc call notifications toggle");
+            }
         }
     }
 

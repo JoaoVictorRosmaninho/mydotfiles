@@ -47,6 +47,9 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 | `Super+K` / `Super+J` | Próxima / anterior janela da pilha (em ordem) |
 | `Super+;` | **Rótulos de salto**: aparece uma letra sobre cada janela; aperte a letra para ir direto nela |
 | `Alt+Tab` | **Overview**: mostra as janelas de todas as tags lado a lado; clique para ir |
+| `Super+,` | **Achar janela**: lista as janelas de **todos os spaces** no rofi (`space › aba    app — título`); digite qualquer pedaço e `Enter` leva até ela |
+| `Super+Backspace` | Volta para a **janela anterior**, mesmo que esteja em outro space (aperte de novo para voltar) |
+| `Super+.` | Vai para o **próximo agente que precisa de você** e foca o terminal dele (veja [Coordenando vários projetos](#coordenando-vários-projetos)) |
 
 ### Mover e redimensionar janelas
 
@@ -123,6 +126,7 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 | --- | --- |
 | `Super+A` | Configurações (sistema, áudio, monitor, rede, temas...) |
 | `Super+X` | Central de notificações |
+| `Super+Alt+F` | **Modo foco**: só agentes e alertas críticos aparecem; o resto vai quieto para a central |
 | `Super+D` | Notas / to-do **do space atual** (cada projeto tem a sua lista; a do home é a geral) |
 | `Super+Z` | Menu radial de atalhos |
 | `Super+W` | Seletor de wallpaper (as cores do sistema acompanham o wallpaper) |
@@ -166,7 +170,7 @@ Notação: `Super+Shift+N` = segurar Super e Shift e apertar N. `←↑→↓` =
 | Microfone | Muta/desmuta todos (fica **vermelho** quando algum app está usando, cortado quando mudo) | Direito: `pavucontrol` na aba de entrada |
 | Volume | Configurações de áudio | Direito: mudo · Rolar: volume |
 | Rede | Configurações de rede | — |
-| Notificações (sino) | Central de notificações | — |
+| Notificações (sino) | Central de notificações | Direito: modo foco (vira um alvo com o número de notificações seguradas) |
 | Câmera (screenshot) | flameshot | Direito: tela inteira direto para a área de transferência |
 | Wallpaper | Seletor de wallpaper | — |
 | Energia | Menu de energia | — |
@@ -218,6 +222,16 @@ Cada chip de space tem um ponto com o estado do **Claude Code** que roda na past
 Quando um agente **precisa de você** (em qualquer space) ou **termina num space em que você não está**, chega uma notificação ("Claude precisa de você · ces"). **Clique nela para ir direto ao space.** Uma sessão fora da pasta de qualquer space conta como home.
 
 Como funciona: hooks do Claude Code (em `~/.claude/settings.json`, instalados pelo `install.sh`) chamam `~/.config/agent-status/agent-status`, que grava o estado de cada sessão em `$XDG_RUNTIME_DIR/agent-status/`; o `AgentStatus.qml` lê e decide o space pela pasta. Vale para o Claude Code no terminal e na extensão do VS Code **local**; dentro de um Dev Container o agente roda no container e não chega aqui.
+
+### Ir até quem precisa de você
+
+`Super+.` vai para o próximo agente que pede atenção, nesta ordem: **esperando você** → **com erro** → **terminou e você ainda não viu**; entre iguais, o que espera há mais tempo, e outros spaces antes do atual. Ele troca de space e foca o terminal do Claude (reconhecido pelo título, que começa com `✳` ou um spinner). Apertar de novo vai ao próximo. Se ninguém precisa de você, aparece um aviso rápido.
+
+Junto com `Super+Backspace` (volta para a janela anterior, em qualquer space) dá para atender um agente e voltar ao que fazia sem procurar nada: `Super+.`, responde, `Super+Backspace`.
+
+### Modo foco
+
+`Super+Alt+F` (ou clique direito no sino): enquanto ligado, **só notificações dos agentes e alertas críticos** aparecem. As outras (Slack, e-mail, navegador...) vão direto para a central, sem popup, e o sino vira um alvo com quantas foram seguradas. Ao desligar, um resumo diz quantas foram e de quais apps. Não para o som nem fecha nada; o "não perturbe" da central continua existindo para silenciar tudo.
 
 ### Terminais que sobrevivem (tmux por space)
 
@@ -272,12 +286,14 @@ O molde vai para cada aba, abre o que ela pede e **espera as janelas aparecerem*
 
 - Chegou uma mensagem: `Super+B`, responde, `Super+B`. Você continua exatamente onde estava.
 - Um comando rápido (`git status`, `docker ps`): `Super+U`, digita, `Super+U`. O terminal suspenso guarda o histórico e o diretório.
-- Uma notificação importante: clique nela e você vai direto ao app; `Super+Tab` te traz de volta.
+- Uma notificação importante: clique nela e você vai direto ao app; `Super+Backspace` (ou `Super+Tab`) te traz de volta.
+- Um agente pediu algo: `Super+.`, responda, `Super+Backspace`.
+- Vai entrar em concentração: `Super+Alt+F`. Só os agentes interrompem; quando desligar, o resumo diz o que chegou.
 
 ### 4. Muitas janelas na tela
 
 - Em vez de ciclar com `Super+K` várias vezes: `Super+;` e a letra da janela.
-- Perdeu uma janela em alguma tag: `Alt+Tab` mostra todas, de todas as tags.
+- Perdeu uma janela em algum space: `Super+,` e digite um pedaço do nome (`slack`, `ces`, o título da aba...). `Alt+Tab` mostra todas visualmente.
 - Uma doc ou um log que você quer ver em todas as tags: foque e aperte `Super+Shift+G`. Para tirar, `Super+Shift+G` de novo.
 - Um vídeo ou uma calculadora sempre por cima: `Super+O`.
 
@@ -296,6 +312,20 @@ O molde vai para cada aba, abre o que ela pede e **espera as janelas aparecerem*
 - Apps que pedem para manter a tela ligada (players de vídeo, a maioria das chamadas no navegador) adiam o bloqueio automático. Se o seu não pedir, bloqueie e desbloqueie normalmente ou mexa o mouse.
 
 ---
+
+## Teclado: Caps Lock e Tab (kanata)
+
+O [kanata](https://github.com/jtroo/kanata) remapeia duas teclas para os atalhos ficarem na fileira do meio (config: `~/.config/kanata/kanata.kbd`, iniciado pelo `autostart.sh`):
+
+| Tecla | Toque | Segurando |
+| --- | --- | --- |
+| `Caps Lock` | `Esc` | `Super` — `Caps+J/K`, `Caps+Enter`, `Caps+.`... sem esticar o polegar |
+| `Tab` | `Tab` | Camada de navegação: `H J K L` = setas, `Y`/`O` = Home/End, `U`/`I` = PgUp/PgDn, `Backspace` = Delete |
+
+- O `Tab` só vira navegação se você **apertar e soltar outra tecla enquanto o segura**; digitar rápido "Tab e uma letra" continua dando Tab.
+- Combina com o resto: `Tab+H/L` move o cursor no editor, `Tab+J/K` rola listas; `Super+setas` vira `Caps+Tab+H/J/K/L`.
+- **Saída de emergência:** se o teclado ficar estranho, segure `Ctrl esquerdo + Espaço + Esc`: o kanata fecha e o teclado volta ao normal. Para religar: `kanata -c ~/.config/kanata/kanata.kbd &` (ou saia e entre na sessão).
+- Mudou o arquivo? `kanata -c ~/.config/kanata/kanata.kbd --check` e depois `pkill -x kanata; kanata -c ~/.config/kanata/kanata.kbd &`.
 
 ## tmux (dentro do terminal)
 
@@ -332,5 +362,6 @@ Splits, janelas e popups abrem na pasta do pane atual. No layout ABNT2, `\` e `-
 | Ficou preso no modo de redimensionar | `Esc` ou `Enter` |
 | Tela bloqueada e o Quickshell travou | `Ctrl+Alt+F2`, faça login e rode `export WAYLAND_DISPLAY=wayland-0; qs -d; sleep 2; qs ipc call lock lock`; depois volte e desbloqueie |
 | Mudou um atalho e quer garantir que está certo | `mango -c ~/.config/mango/config.conf -p` (sem saída = sem erros) |
+| Teclado estranho (Caps/Tab/teclas presas) | Segure `Ctrl esquerdo + Espaço + Esc` (fecha o kanata); log em `~/.cache/kanata.log` |
 | Atalho do tmux não funciona | `prefix r`; se o prefix não responder, `tmux source-file ~/.config/tmux/tmux.conf` |
 | Cores ou itálico estranhos no Helix dentro do tmux | `tmux show -g default-terminal` deve dar `tmux-256color`; se der `screen-256color`, falta o `ncurses-term`. Instale e abra um servidor novo (`tmux kill-server`) |

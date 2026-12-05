@@ -258,7 +258,8 @@ PanelWindow {
         imageSupported: true
 
         onNotification: n => {
-            n.tracked = !(root.dnd && n.urgency !== NotificationUrgency.Critical);
+            const critical = n.urgency === NotificationUrgency.Critical;
+            n.tracked = !(root.dnd && !critical) && Focus.allows(n.appName, critical);
             if (n.transient) return;
 
             const img = (n.image && !String(n.image).startsWith("image://")) ? String(n.image) : "";
