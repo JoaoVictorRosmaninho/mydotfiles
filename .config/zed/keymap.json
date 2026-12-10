@@ -1,0 +1,64 @@
+// Zed keymap
+//
+// For information on binding keys, see the Zed
+// documentation: https://zed.dev/docs/key-bindings
+//
+// To see the default key bindings run `zed: open default keymap`
+// from the command palette.
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      // "shift shift": "file_finder::Toggle"
+    },
+  },
+  {
+    "context": "Editor",
+    "bindings": {
+      "ctrl-shift-enter": "editor::NewlineAbove",
+      "ctrl-enter": "editor::NewlineBelow",
+    },
+  },
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {
+      // "j k": "vim::NormalBefore"
+    },
+  },
+  {
+    "bindings": {
+      "shift-o": "vim::InsertLineAbove",
+    },
+  },
+  // Terminal: um atalho global para abrir/fechar (funciona também de dentro do terminal)
+  {
+    "context": "Workspace || Editor || Terminal",
+    "bindings": {
+      "ctrl-j": "terminal_panel::Toggle",
+    },
+  },
+  // Navegação estilo "leader" no modo normal do vim
+  {
+    "context": "Editor && vim_mode == normal && !menu",
+    "bindings": {
+      "space t": "terminal_panel::Toggle",
+      "space space": "file_finder::Toggle",
+      "space b": "tab_switcher::Toggle",
+      "space q": "pane::CloseActiveItem",
+      "shift-h": "pane::ActivatePreviousItem",
+      "shift-l": "pane::ActivateNextItem",
+    },
+  },
+  {
+    "context": "Editor",
+    "bindings": {
+      "super-shift-f": "editor::FindAllReferences"
+    }
+  },
+  {
+    "context": "Editor",
+    "unbind": {
+      "alt-shift-f12": "editor::FindAllReferences"
+    }
+  }
+]

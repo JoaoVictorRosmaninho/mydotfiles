@@ -353,6 +353,27 @@ Splits, janelas e popups abrem na pasta do pane atual. No layout ABNT2, `\` e `-
 
 ---
 
+## Zed (editor)
+
+> Fonte da verdade: [`.config/zed/keymap.json`](../.config/zed/keymap.json) e [`.config/zed/settings.json`](../.config/zed/settings.json). O Zed recarrega sozinho ao salvar.
+
+O Zed está minimalista: a barra de abas fica escondida, mas **os arquivos abertos continuam lá**. O preview tab está desligado (`"preview_tabs": { "enabled": false }`), então abrir um arquivo não fecha o anterior. Modo vim ligado: `espaço …` vale no modo normal.
+
+| Atalho | O que faz |
+| --- | --- |
+| `Ctrl+j` | Abre ou fecha o terminal. Funciona também de dentro dele, para voltar ao código |
+| `espaço t` | O mesmo, no modo normal |
+| `Ctrl+Tab` | Alterna entre os arquivos recentes: segure o Ctrl e aperte Tab para avançar, como o `Alt+Tab` |
+| `Ctrl+o` / `Ctrl+i` | Volta / avança no histórico de saltos (substitui o `Ctrl+Alt+-` / `Ctrl+Alt+Shift+-`) |
+| `espaço b` | Lista os arquivos abertos para escolher um |
+| `espaço espaço` (ou `Ctrl+p`) | Abre qualquer arquivo do projeto; os recentes aparecem primeiro |
+| `H` / `L` | Arquivo aberto anterior / seguinte (substitui o "topo/fim da tela" do vim) |
+| `espaço q` | Fecha o arquivo atual |
+
+No dia a dia: `Ctrl+o`/`Ctrl+i` e `Ctrl+Tab` resolvem quase tudo; `espaço espaço` quando você sabe o nome do arquivo. O `Ctrl+;` e o `` Ctrl+` `` não servem no ABNT2 (o primeiro vira zoom, o segundo usa tecla morta).
+
+---
+
 ## Quando algo não responde
 
 | Situação | Faça |
