@@ -1,0 +1,50 @@
+#!/bin/sh
+# sessionizer — go to a tmux session, creating it from a project folder if needed.
+#   sessionizer          fzf over open sessions + folders (zoxide, ~/projects, ~/Labs)
+#   sessionizer <dir>    straight to the session of that folder
+#
+# A folder's session is named after the folder. If a project space already has
+# one (sp-<name>, from space-term), that one is reused, so the terminal you
+# open from anywhere and the space's terminals share the same windows.
+# Bound to prefix f in tmux.conf (runs in a popup); works outside tmux too.
+set -eu
+
+pick() {
+    {
+        # hide the extra views of a space's session (grouped sessions), keep the group itself
+        tmux list-sessions -F '#{session_name} #{session_group}' 2>/dev/null \
+            | awk '$2 == "" || $1 == $2 { print "● " $1 }' || true
+        { zoxide query -l 2>/dev/null || true
+          for d in "$HOME"/projects/*/ "$HOME"/Labs/*/; do [ -d "$d" ] && printf '%s\n' "${d%/}"; done
+        } | awk '!seen[$0]++' | sed "s|^$HOME|~|"
+    } | fzf --reverse --prompt 'sessão › ' --header 'Enter: ir · ● = sessão aberta · digite para filtrar' \
+            --no-sort --exact
+}
+
+choice=${1:-}
+if [ -z "$choice" ]; then
+    choice=$(pick) || exit 0
+fi
+
+case $choice in
+    "● "*) name=${choice#● } ;;
+    *)
+        dir=$(printf '%s' "$choice" | sed "s|^~|$HOME|")
+        [ -d "$dir" ] || { echo "pasta não existe: $dir" >&2; exit 1; }
+        base=$(basename "$dir")
+        base=$(printf '%s' "$base" | tr -c 'A-Za-z0-9_-' '_')   # same rule as space-term
+        if tmux has-session -t "=sp-$base" 2>/dev/null; then
+            name="sp-$base"
+        else
+            name=$base
+            tmux has-session -t "=$name" 2>/dev/null || tmux new-session -d -s "$name" -c "$dir"
+        fi
+        ;;
+esac
+
+if [ -n "${TMUX:-}" ]; then
+    # TMUX_CLIENT: the terminal that opened the popup (set by tmux.conf)
+    tmux switch-client ${TMUX_CLIENT:+-c "$TMUX_CLIENT"} -t "=$name"
+else
+    exec tmux attach -t "=$name"
+fi

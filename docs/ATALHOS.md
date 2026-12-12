@@ -346,8 +346,16 @@ O [kanata](https://github.com/jtroo/kanata) remapeia duas teclas para os atalhos
 | `prefix g` | lazygit flutuante na pasta atual |
 | `prefix t` | Shell flutuante descartável |
 | `prefix [` | Modo cópia: `v` seleciona, `Ctrl+v` bloco, `y` copia para a área de transferência |
+| `prefix f` | **Ir para projeto/sessão**: fzf com as sessões abertas (`●`) e as pastas (zoxide, `~/projects`, `~/Labs`). Escolher uma pasta cria a sessão dela, ou reaproveita a do space (`sp-<projeto>`) |
+| `prefix N` | Nova sessão com nome, na pasta atual |
+| `prefix s` | Lista sessões e janelas (`Enter` vai, `x` fecha) |
+| `prefix Tab` | Última sessão (vai e volta) |
+| `prefix (` / `prefix )` | Sessão anterior / próxima |
+| `prefix X` | Fecha a sessão atual (pede confirmação) e vai para a anterior |
 | `prefix d` | Desanexa (a sessão continua viva; volta com `tmux a`) |
 | `prefix r` | Recarrega o `tmux.conf` |
+
+**Um terminal para tudo:** num terminal qualquer, `prefix f`, digite um pedaço do nome do projeto e `Enter`; o mesmo terminal passa a mostrar aquele projeto. `prefix Tab` volta ao anterior. Fora do tmux, rodar `~/.config/tmux/sessionizer` faz o mesmo e já entra no tmux. Como as sessões dos spaces são reaproveitadas, as janelas que você abre assim aparecem também nos terminais do space (e vice-versa).
 
 Splits, janelas e popups abrem na pasta do pane atual. No layout ABNT2, `\` e `-` não precisam de Shift.
 
