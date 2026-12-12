@@ -19,17 +19,6 @@
       "ctrl-enter": "editor::NewlineBelow",
     },
   },
-  {
-    "context": "Editor && vim_mode == insert",
-    "bindings": {
-      // "j k": "vim::NormalBefore"
-    },
-  },
-  {
-    "bindings": {
-      "shift-o": "vim::InsertLineAbove",
-    },
-  },
   // Terminal: um atalho global para abrir/fechar (funciona também de dentro do terminal)
   {
     "context": "Workspace || Editor || Terminal",
@@ -37,16 +26,14 @@
       "ctrl-j": "terminal_panel::Toggle",
     },
   },
-  // Navegação estilo "leader" no modo normal do vim
+  // Navegação sem vim: histórico de saltos e arquivos abertos na mão direita
   {
-    "context": "Editor && vim_mode == normal && !menu",
+    "context": "Workspace || Editor",
     "bindings": {
-      "space t": "terminal_panel::Toggle",
-      "space space": "file_finder::Toggle",
-      "space b": "tab_switcher::Toggle",
-      "space q": "pane::CloseActiveItem",
-      "shift-h": "pane::ActivatePreviousItem",
-      "shift-l": "pane::ActivateNextItem",
+      "ctrl-o": "pane::GoBack",
+      "ctrl-i": "pane::GoForward",
+      "alt-h": "pane::ActivatePreviousItem",
+      "alt-l": "pane::ActivateNextItem",
     },
   },
   {

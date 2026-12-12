@@ -365,10 +365,22 @@ Splits, janelas e popups abrem na pasta do pane atual. No layout ABNT2, `\` e `-
 
 > Fonte da verdade: [`.config/zed/keymap.json`](../.config/zed/keymap.json) e [`.config/zed/settings.json`](../.config/zed/settings.json). O Zed recarrega sozinho ao salvar.
 
-O Zed está minimalista: a barra de abas fica escondida, mas **os arquivos abertos continuam lá**. O preview tab está desligado (`"preview_tabs": { "enabled": false }`), então abrir um arquivo não fecha o anterior. Modo vim ligado: `espaço …` vale no modo normal.
+O Zed está minimalista: a barra de abas fica escondida, mas **os arquivos abertos continuam lá**. O preview tab está desligado (`"preview_tabs": { "enabled": false }`), então abrir um arquivo não fecha o anterior. O modo vim está **desligado** (`"vim_mode": false`): o editor funciona como um editor comum.
 
 | Atalho | O que faz |
 | --- | --- |
+| `Ctrl+j` | Abre ou fecha o terminal. Funciona também de dentro dele, para voltar ao código |
+| `Ctrl+Tab` | Alterna entre os arquivos abertos: segure o Ctrl e aperte Tab para avançar, como o `Alt+Tab` |
+| `Ctrl+o` / `Ctrl+i` | Volta / avança no histórico de saltos (substitui o `Ctrl+Alt+-` / `Ctrl+Alt+Shift+-`) |
+| `Ctrl+p` | Abre qualquer arquivo do projeto; os recentes aparecem primeiro |
+| `Alt+h` / `Alt+l` | Arquivo aberto anterior / seguinte |
+| `Ctrl+w` | Fecha o arquivo atual |
+| `Ctrl+Enter` / `Ctrl+Shift+Enter` | Linha nova abaixo / acima, de qualquer ponto da linha |
+| `Super+Shift+f` | Todas as referências do símbolo |
+
+No dia a dia: `Ctrl+o`/`Ctrl+i` e `Ctrl+Tab` resolvem quase tudo; `Ctrl+p` quando você sabe o nome do arquivo. Com o kanata, `Tab+H/J/K/L` dá as setas sem tirar a mão do lugar. O `Ctrl+;` e o `` Ctrl+` `` não servem no ABNT2 (o primeiro vira zoom, o segundo usa tecla morta). Para abrir uma pasta (o antigo `Ctrl+o`), use a paleta: `Ctrl+Shift+p` → `open`.
+
+--- | --- |
 | `Ctrl+j` | Abre ou fecha o terminal. Funciona também de dentro dele, para voltar ao código |
 | `espaço t` | O mesmo, no modo normal |
 | `Ctrl+Tab` | Alterna entre os arquivos recentes: segure o Ctrl e aperte Tab para avançar, como o `Alt+Tab` |

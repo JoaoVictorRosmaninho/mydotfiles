@@ -212,7 +212,7 @@
     "custom": 2,
   },
   "agent_buffer_font_size": 20,
-  "vim_mode": true,
+  "vim_mode": false,
   "multi_cursor_modifier": "cmd_or_ctrl",
   "cursor_shape": "block",
   "cursor_blink": false,
