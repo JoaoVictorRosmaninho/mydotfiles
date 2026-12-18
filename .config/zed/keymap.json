@@ -36,16 +36,20 @@
       "alt-l": "pane::ActivateNextItem",
     },
   },
+  // Código sem teclas F (teclado 65%): tudo no Alt, que o mango deixa livre.
+  // (Super+Shift+F não serve: o mango usa para a tela cheia falsa.)
   {
     "context": "Editor",
     "bindings": {
-      "super-shift-f": "editor::FindAllReferences"
-    }
-  },
-  {
-    "context": "Editor",
-    "unbind": {
-      "alt-shift-f12": "editor::FindAllReferences"
+      "alt-d": "editor::GoToDefinition",          // F12
+      "alt-shift-d": "editor::GoToTypeDefinition", // Ctrl+F12
+      "alt-i": "editor::GoToImplementation",      // Shift+F12
+      "alt-r": "editor::FindAllReferences",       // Alt+Shift+F12
+      "alt-n": "editor::Rename",                  // F2
+      "alt-k": "editor::Hover",                   // documentação do símbolo
+      "alt-e": ["editor::GoToDiagnostic", { "severity": { "min": "hint", "max": "error" } }],          // F8
+      "alt-shift-e": ["editor::GoToPreviousDiagnostic", { "severity": { "min": "hint", "max": "error" } }], // Shift+F8
+      "alt-c": ["editor::ToggleComments", { "advance_downwards": false, "comment_empty_lines": true }]  // Ctrl+/ (no ABNT2 a / é AltGr+Q)
     }
   }
 ]

@@ -376,7 +376,19 @@ O Zed está minimalista: a barra de abas fica escondida, mas **os arquivos abert
 | `Alt+h` / `Alt+l` | Arquivo aberto anterior / seguinte |
 | `Ctrl+w` | Fecha o arquivo atual |
 | `Ctrl+Enter` / `Ctrl+Shift+Enter` | Linha nova abaixo / acima, de qualquer ponto da linha |
-| `Super+Shift+f` | Todas as referências do símbolo |
+
+**Código (sem teclas F, para o teclado 65%):** tudo no `Alt`.
+
+| Atalho | O que faz | Equivale a |
+| --- | --- | --- |
+| `Alt+d` | Vai para a **definição** (`Ctrl+o` volta) | `F12` |
+| `Alt+Shift+d` | Vai para a definição do **tipo** | `Ctrl+F12` |
+| `Alt+i` | Vai para a **implementação** (interfaces em Go) | `Shift+F12` |
+| `Alt+r` | Todas as **referências** | `Alt+Shift+F12` |
+| `Alt+n` | **Renomeia** o símbolo no projeto todo | `F2` |
+| `Alt+k` | Documentação / tipo do símbolo (hover) | `Ctrl+k Ctrl+i` |
+| `Alt+e` / `Alt+Shift+e` | Próximo / anterior **erro ou aviso** | `F8` / `Shift+F8` |
+| `Alt+c` | Comenta / descomenta a linha ou seleção | `Ctrl+/` (no ABNT2 a `/` é AltGr+Q) |
 
 No dia a dia: `Ctrl+o`/`Ctrl+i` e `Ctrl+Tab` resolvem quase tudo; `Ctrl+p` quando você sabe o nome do arquivo. Com o kanata, `Tab+H/J/K/L` dá as setas sem tirar a mão do lugar. O `Ctrl+;` e o `` Ctrl+` `` não servem no ABNT2 (o primeiro vira zoom, o segundo usa tecla morta). Para abrir uma pasta (o antigo `Ctrl+o`), use a paleta: `Ctrl+Shift+p` → `open`.
 
