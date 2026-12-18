@@ -371,7 +371,7 @@ O Zed está minimalista: a barra de abas fica escondida, mas **os arquivos abert
 | --- | --- |
 | `Ctrl+j` | Abre ou fecha o terminal. Funciona também de dentro dele, para voltar ao código |
 | `Ctrl+Tab` | Alterna entre os arquivos abertos: segure o Ctrl e aperte Tab para avançar, como o `Alt+Tab` |
-| `Ctrl+o` / `Ctrl+i` | Volta / avança no histórico de saltos (substitui o `Ctrl+Alt+-` / `Ctrl+Alt+Shift+-`) |
+| `Alt+o` / `Alt+p` | Volta / avança no histórico de saltos (substitui o `Ctrl+Alt+-` / `Ctrl+Alt+Shift+-`) |
 | `Ctrl+p` | Abre qualquer arquivo do projeto; os recentes aparecem primeiro |
 | `Alt+h` / `Alt+l` | Arquivo aberto anterior / seguinte |
 | `Ctrl+w` | Fecha o arquivo atual |
@@ -381,7 +381,7 @@ O Zed está minimalista: a barra de abas fica escondida, mas **os arquivos abert
 
 | Atalho | O que faz | Equivale a |
 | --- | --- | --- |
-| `Alt+d` | Vai para a **definição** (`Ctrl+o` volta) | `F12` |
+| `Alt+d` | Vai para a **definição** (`Alt+o` volta) | `F12` |
 | `Alt+Shift+d` | Vai para a definição do **tipo** | `Ctrl+F12` |
 | `Alt+i` | Vai para a **implementação** (interfaces em Go) | `Shift+F12` |
 | `Alt+r` | Todas as **referências** | `Alt+Shift+F12` |
@@ -390,19 +390,19 @@ O Zed está minimalista: a barra de abas fica escondida, mas **os arquivos abert
 | `Alt+e` / `Alt+Shift+e` | Próximo / anterior **erro ou aviso** | `F8` / `Shift+F8` |
 | `Alt+c` | Comenta / descomenta a linha ou seleção | `Ctrl+/` (no ABNT2 a `/` é AltGr+Q) |
 
-No dia a dia: `Ctrl+o`/`Ctrl+i` e `Ctrl+Tab` resolvem quase tudo; `Ctrl+p` quando você sabe o nome do arquivo. Com o kanata, `Tab+H/J/K/L` dá as setas sem tirar a mão do lugar. O `Ctrl+;` e o `` Ctrl+` `` não servem no ABNT2 (o primeiro vira zoom, o segundo usa tecla morta). Para abrir uma pasta (o antigo `Ctrl+o`), use a paleta: `Ctrl+Shift+p` → `open`.
+No dia a dia: `Alt+o`/`Alt+p` e `Ctrl+Tab` resolvem quase tudo; `Ctrl+p` quando você sabe o nome do arquivo. Com o kanata, `Tab+H/J/K/L` dá as setas sem tirar a mão do lugar. O `Ctrl+;` e o `` Ctrl+` `` não servem no ABNT2 (o primeiro vira zoom, o segundo usa tecla morta). `Ctrl+o` é o padrão do Zed (abrir arquivo/pasta).
 
 --- | --- |
 | `Ctrl+j` | Abre ou fecha o terminal. Funciona também de dentro dele, para voltar ao código |
 | `espaço t` | O mesmo, no modo normal |
 | `Ctrl+Tab` | Alterna entre os arquivos recentes: segure o Ctrl e aperte Tab para avançar, como o `Alt+Tab` |
-| `Ctrl+o` / `Ctrl+i` | Volta / avança no histórico de saltos (substitui o `Ctrl+Alt+-` / `Ctrl+Alt+Shift+-`) |
+| `Alt+o` / `Alt+p` | Volta / avança no histórico de saltos (substitui o `Ctrl+Alt+-` / `Ctrl+Alt+Shift+-`) |
 | `espaço b` | Lista os arquivos abertos para escolher um |
 | `espaço espaço` (ou `Ctrl+p`) | Abre qualquer arquivo do projeto; os recentes aparecem primeiro |
 | `H` / `L` | Arquivo aberto anterior / seguinte (substitui o "topo/fim da tela" do vim) |
 | `espaço q` | Fecha o arquivo atual |
 
-No dia a dia: `Ctrl+o`/`Ctrl+i` e `Ctrl+Tab` resolvem quase tudo; `espaço espaço` quando você sabe o nome do arquivo. O `Ctrl+;` e o `` Ctrl+` `` não servem no ABNT2 (o primeiro vira zoom, o segundo usa tecla morta).
+No dia a dia: `Alt+o`/`Alt+p` e `Ctrl+Tab` resolvem quase tudo; `espaço espaço` quando você sabe o nome do arquivo. O `Ctrl+;` e o `` Ctrl+` `` não servem no ABNT2 (o primeiro vira zoom, o segundo usa tecla morta).
 
 ---
 

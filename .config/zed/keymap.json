@@ -30,8 +30,8 @@
   {
     "context": "Workspace || Editor",
     "bindings": {
-      "ctrl-o": "pane::GoBack",
-      "ctrl-i": "pane::GoForward",
+      "alt-o": "pane::GoBack",       // volta no histórico de saltos
+      "alt-p": "pane::GoForward",    // avança (o = esquerda, p = direita)
       "alt-h": "pane::ActivatePreviousItem",
       "alt-l": "pane::ActivateNextItem",
     },
